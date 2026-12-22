@@ -1,42 +1,74 @@
+
 #!name=虎扑去广告·纯净版
-#!desc=移除虎扑开屏/插屏广告、激励免广告弹窗、信息流广告位；清理「我的」页广告卡、推广九宫格与「评分插眼/播客订阅」入口；删除所有专区顶部运营横幅、新闻流「AI工坊」伪装帖、比赛详情页的「比赛预测/情报/指数/游戏」tab；首页赛程下方游戏运营位（球星卡/皮卡丘）与各频道游戏推广入口（电竞工坊/冠军经理/足球游戏/AI工坊/NBA游戏），并将「主队」调到「数据/积分榜」之前；以及搜索栏「大家都在搜」提示词与搜索页影视榜/游戏榜等榜单（保留「大家都在搜」热词与话题榜）。已剔除对界面无效的会员卡规则。
+#!desc=移除虎扑开屏/插屏广告、激励免广告弹窗、信息流广告位；清理我的页广告卡、推广九宫格与评分插眼/播客订阅入口；删除专区顶部运营横幅、AI工坊伪装帖、比赛预测/情报/指数/游戏Tab、游戏运营位及搜索影视游戏榜单。
 #!author=LHC
+#!category=去广告
 #!date=2026-12-22
 
-[Argument]
-ad_open = switch,true,tag=开屏/插屏广告
-reward_popup = switch,true,tag=激励免广告弹窗
-feed_ads = switch,true,tag=推荐信息流广告
-topic_ads = switch,true,tag=帖子列表广告
-topic_banner = switch,true,tag=专区顶部运营横幅
-my_page = switch,true,tag=我的页面推广内容
-score_podcast = switch,true,tag=评分插眼/播客订阅入口
-ai_news = switch,true,tag=过滤 AI 工坊伪装新闻
-match_tabs = switch,true,tag=比赛详情页推广 Tab
-home_games = switch,true,tag=首页游戏推广及主队排序
-search_hint = switch,true,tag=搜索栏提示词
-search_ranks = switch,true,tag=搜索页影视/游戏等榜单
-sdk_block = switch,true,tag=拦截第三方广告/统计 SDK
-
 [Rewrite]
-request if ${sdk_block} == true && ${url} ~= /^https?:\/\/([^\/]+\.)?(pangolin-sdk-toutiao1\.com|pglstatp-toutiao\.com|snssdk\.com|volceapplog\.com|ctobsnssdk\.com|umeng\.com)(\/|$)/ then reject
-request if ${sdk_block} == true && ${url} ~= /^https?:\/\/(mon\.zijieapi\.com|log\.zijieapi\.com|apmplus\.volces\.com|sdk\.e\.qq\.com|sdkquic\.e\.qq\.com|lamps-api\.hoorahgo\.com)(\/|$)/ then reject
 
-[Script]
-# 将下面的 https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js 替换为配套 JS 文件的 Raw 地址
-response if ${url} ~= /^https?:\/\/goblin\.hupu\.com\/.*\/interfaceAd\/getOther/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"ad_open"}) with enable=${ad_open}, requires_body=true, tag="虎扑-开屏插屏广告"
-response if ${url} ~= /^https?:\/\/goblin\.hupu\.com\/.*\/reward-free-ad\/popup/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"reward_popup"}) with enable=${reward_popup}, requires_body=true, tag="虎扑-激励免广告弹窗"
-response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/bbsallapi\/recommend\/v2\/getRecommendList/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"feed_ads"}) with enable=${feed_ads}, requires_body=true, tag="虎扑-推荐信息流广告"
-response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/topics\/getTopicThreads/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"topic_ads"}) with enable=${topic_ads}, requires_body=true, tag="虎扑-帖子列表广告"
-response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/topics\/[0-9]+(\?|$)/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"topic_banner"}) with enable=${topic_banner}, requires_body=true, tag="虎扑-专区顶部横幅"
-response if ${url} ~= /^https?:\/\/fairy\.mobileapi\.hupu\.com\/gallery\/getmod2/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"my_page"}) with enable=${my_page}, requires_body=true, tag="虎扑-我的页推广九宫格"
-response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/bbsallapi\/lego\/data/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"my_page"}) with enable=${my_page}, requires_body=true, tag="虎扑-我的页推广卡片"
-response if ${url} ~= /^https?:\/\/games\.mobileapi\.hupu\.com\/.*\/bplcommentapi\/bpl\/user\/score\/userspace\/score\/v2\/detail/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"score_podcast"}) with enable=${score_podcast}, requires_body=true, tag="虎扑-评分插眼播客入口"
-response if ${url} ~= /^https?:\/\/games\.mobileapi\.hupu\.com\/.*\/basketballapi\/news\/(recommendNewsCommonList|newsCommonList)/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"ai_news"}) with enable=${ai_news}, requires_body=true, tag="虎扑-AI工坊伪装新闻"
-response if ${url} ~= /^https?:\/\/match-api\.hupu\.com\/.*\/matchallapi\/liveTabList/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"match_tabs"}) with enable=${match_tabs}, requires_body=true, tag="虎扑-比赛详情页推广Tab"
-response if ${url} ~= /^https?:\/\/games\.mobileapi\.hupu\.com\/.*\/bplbffapi\/device\/v1\/nav\/content/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"home_games"}) with enable=${home_games}, requires_body=true, tag="虎扑-首页游戏推广入口"
-response if ${url} ~= /^https?:\/\/games\.mobileapi\.hupu\.com\/.*\/search\/v2\/hintkeylist/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"search_hint"}) with enable=${search_hint}, requires_body=true, tag="虎扑-搜索栏提示词"
-response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/bbsrankapi\/bff\/v1\/rating\/list/ then script("https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js", {feature:"search_ranks"}) with enable=${search_ranks}, requires_body=true, tag="虎扑-搜索页榜单"
+# 开屏/插屏/批量广告位
+response if ${url} ~= /^https?:\/\/goblin\.hupu\.com\/.*\/interfaceAd\/getOther/ then response.json.jq(".ads = [] | .ad_code = -41")
+
+# 激励免广告弹窗
+response if ${url} ~= /^https?:\/\/goblin\.hupu\.com\/.*\/reward-free-ad\/popup/ then response.json.jq(".data.showPopup = false | .data.adpid = 0 | .data.hours = 0")
+
+# 推荐信息流广告位
+response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/bbsallapi\/recommend\/v2\/getRecommendList/ then response.json.jq(".result.ad_flow = [] | .result.ad_poster |= (.is_ad = 0) | .result.ad_inside_pop |= (.is_ad = 0)")
+
+# 帖子列表/专区广场/关注
+# 保留 null 类型，避免 App 解码失败
+response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/topics\/getTopicThreads/ then response.json.jq(".data.ad_flow = null")
+
+# 所有专区顶部运营横幅
+response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/topics\/[0-9]+(\?|$)/ then response.json.jq(".data.topicResources = [] | .data.operatingBanner = null | .operatingBanner = null")
+
+# 我的应用九宫格数据源
+response if ${url} ~= /^https?:\/\/fairy\.mobileapi\.hupu\.com\/gallery\/getmod2/ then response.json.jq(".data.game_mod.game_list = [] | .data.mang_mod.expert_list = [] | .data.zaowu_mod.play_list = []")
+
+# 我的页广告卡/推广九宫格/订阅卡片
+response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/bbsallapi\/lego\/data/ then response.json.jq(".data.cards |= map(select(.code != \"advertisement\" and .code != \"multiIcon\" and .code != \"subscribe\"))")
+
+# 评分插眼/播客订阅
+response if ${url} ~= /^https?:\/\/games\.mobileapi\.hupu\.com\/.*\/bplcommentapi\/bpl\/user\/score\/userspace\/score\/v2\/detail/ then response.json.jq("del(.data.subscribeModuleList)")
+
+# 新闻流 AI工坊伪装帖
+response if ${url} ~= /^https?:\/\/games\.mobileapi\.hupu\.com\/.*\/basketballapi\/news\/(recommendNewsCommonList|newsCommonList)/ then response.json.jq(".result.newsCommonItems |= map(select((.data.newsDescribeInfo.describeInfo // \"\") != \"AI工坊\" and ((.data.linkUrl // \"\") | contains(\"activity-static.hupu.com/shaper\") | not) and ((.data.newsContentLabel // \"\") | contains(\"drj_aigame_id\") | not)))")
+
+# 比赛详情页：删除预测/情报/指数/游戏及自定义游戏 Tab
+# 同时修正默认 Tab，防止进入空页面
+response if ${url} ~= /^https?:\/\/match-api\.hupu\.com\/.*\/matchallapi\/liveTabList/ then response.json.jq(".result.categoryList |= map(select(.categoryId != \"live_lottery\" and .categoryId != \"live_insight\" and .categoryId != \"live_odds\" and .categoryId != \"live_game\" and (.categoryId | startswith(\"live_custom_\") | not))) | .result.defaultCategoryId = (if .result.defaultCategoryId == \"live_lottery\" or .result.defaultCategoryId == \"live_insight\" or .result.defaultCategoryId == \"live_odds\" or .result.defaultCategoryId == \"live_game\" or (.result.defaultCategoryId | startswith(\"live_custom_\")) then (.result.categoryList[0].categoryId // null) else .result.defaultCategoryId end)")
+
+# 首页频道运营位
+# 清理 eventInfo 中的推广项目
+# 删除电竞工坊/冠军经理/足球游戏/AI工坊/NBA游戏
+# 主队排序到数据/积分榜之前
+response if ${url} ~= /^https?:\/\/games\.mobileapi\.hupu\.com\/.*\/bplbffapi\/device\/v1\/nav\/content/ then response.json.jq(".result.components |= map(if .code == \"match\" and (.data.eventInfo | type == \"array\") then (.data.eventInfo |= map(select(((.jumpLink // \"\") | test(\"shaper|activity-static\")) | not))) elif .code == \"prominentSlot\" then (.data.configs |= (map(select(.title != \"电竞工坊\" and .title != \"冠军经理\" and .title != \"足球游戏\" and .title != \"AI工坊\" and .title != \"NBA游戏\")) | sort_by(if .title == \"赛程\" then 0 elif .title == \"主队\" then 1 elif .title == \"数据\" or .title == \"积分榜\" then 2 else 10 end))) else . end)")
+
+# 搜索栏提示词与广告 Banner
+# 保留搜索热词及话题榜
+response if ${url} ~= /^https?:\/\/games\.mobileapi\.hupu\.com\/.*\/search\/v2\/hintkeylist/ then response.json.jq(".result.list = [] | .result.banner = null")
+
+# 搜索页影视榜/游戏榜/动漫榜等
+# 仅清理 ratingItems
+response if ${url} ~= /^https?:\/\/bbs\.mobileapi\.hupu\.com\/.*\/bbsrankapi\/bff\/v1\/rating\/list/ then response.json.jq(".data.ratingItems = []")
+
+[Rule]
+
+# 拦截第三方广告与统计 SDK
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,snssdk.com,REJECT
+DOMAIN,mon.zijieapi.com,REJECT
+DOMAIN,log.zijieapi.com,REJECT
+DOMAIN-SUFFIX,volceapplog.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN,apmplus.volces.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,sdkquic.e.qq.com,REJECT
+DOMAIN-SUFFIX,umeng.com,REJECT
+DOMAIN,lamps-api.hoorahgo.com,REJECT
 
 [MITM]
+
 hostname = %APPEND% goblin.hupu.com, bbs.mobileapi.hupu.com, fairy.mobileapi.hupu.com, games.mobileapi.hupu.com, match-api.hupu.com
