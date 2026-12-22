@@ -1,130 +1,190 @@
-/**
- * 虎扑去广告·自定义开关版核心脚本
- */
-const url = $request.url;
-let body = $response.body;
 
-if (!body) {
+/*
+ * 虎扑去广告 - Loon Response Script
+ * 独立功能开关版
+ */
+
+const feature = $argument.feature;
+let obj;
+
+try {
+  obj = JSON.parse($response.body);
+} catch (e) {
+  $done({});
+}
+
+const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+
+switch (feature) {
+
+  case "ad_open":
+    if (Array.isArray(obj.ads)) obj.ads = [];
+    obj.ad_code = -41;
+    break;
+
+  case "reward_popup":
+    if (isObj(obj.data)) {
+      obj.data.showPopup = false;
+      obj.data.adpid = 0;
+      obj.data.hours = 0;
+    }
+    break;
+
+  case "feed_ads":
+    if (isObj(obj.result)) {
+      obj.result.ad_flow = [];
+      if (isObj(obj.result.ad_poster))
+        obj.result.ad_poster.is_ad = 0;
+      if (isObj(obj.result.ad_inside_pop))
+        obj.result.ad_inside_pop.is_ad = 0;
+    }
+    break;
+
+  case "topic_ads":
+    if (isObj(obj.data))
+      obj.data.ad_flow = null;
+    break;
+
+  case "topic_banner":
+    if (isObj(obj.data)) {
+      obj.data.topicResources = [];
+      obj.data.operatingBanner = null;
+    }
+    obj.operatingBanner = null;
+    break;
+
+  case "my_page":
+    if (isObj(obj.data)) {
+      if (isObj(obj.data.game_mod))
+        obj.data.game_mod.game_list = [];
+      if (isObj(obj.data.mang_mod))
+        obj.data.mang_mod.expert_list = [];
+      if (isObj(obj.data.zaowu_mod))
+        obj.data.zaowu_mod.play_list = [];
+      if (Array.isArray(obj.data.cards)) {
+        obj.data.cards = obj.data.cards.filter(x =>
+          !x || !["advertisement", "multiIcon", "subscribe"].includes(x.code)
+        );
+      }
+    }
+    break;
+
+  case "score_podcast":
+    if (isObj(obj.data))
+      delete obj.data.subscribeModuleList;
+    break;
+
+  case "ai_news":
+    if (isObj(obj.result) && Array.isArray(obj.result.newsCommonItems)) {
+      obj.result.newsCommonItems =
+        obj.result.newsCommonItems.filter(item => {
+          const d = item && item.data ? item.data : {};
+          const describe =
+            d.newsDescribeInfo && d.newsDescribeInfo.describeInfo || "";
+          const link = d.linkUrl || "";
+          const label = d.newsContentLabel || "";
+
+          return describe !== "AI工坊" &&
+            !link.includes("activity-static.hupu.com/shaper") &&
+            !label.includes("drj_aigame_id");
+        });
+    }
+    break;
+
+  case "match_tabs":
+    if (isObj(obj.result) && Array.isArray(obj.result.categoryList)) {
+      const removed = new Set([
+        "live_lottery",
+        "live_insight",
+        "live_odds",
+        "live_game"
+      ]);
+
+      obj.result.categoryList =
+        obj.result.categoryList.filter(x =>
+          x && !removed.has(x.categoryId) &&
+          !(typeof x.categoryId === "string" &&
+            x.categoryId.startsWith("live_custom_"))
+        );
+
+      const d = obj.result.defaultCategoryId;
+
+      if (removed.has(d) ||
+          (typeof d === "string" && d.startsWith("live_custom_"))) {
+        obj.result.defaultCategoryId =
+          obj.result.categoryList.length
+            ? obj.result.categoryList[0].categoryId
+            : null;
+      }
+    }
+    break;
+
+  case "home_games":
+    if (isObj(obj.result) && Array.isArray(obj.result.components)) {
+      const blockedTitles = new Set([
+        "电竞工坊",
+        "冠军经理",
+        "足球游戏",
+        "AI工坊",
+        "NBA游戏"
+      ]);
+
+      obj.result.components = obj.result.components.map(component => {
+        if (!component || !isObj(component))
+          return component;
+
+        if (component.code === "match" &&
+            isObj(component.data) &&
+            Array.isArray(component.data.eventInfo)) {
+
+          component.data.eventInfo =
+            component.data.eventInfo.filter(item =>
+              !/shaper|activity-static/.test(
+                (item && item.jumpLink) || ""
+              )
+            );
+
+        } else if (
+          component.code === "prominentSlot" &&
+          isObj(component.data) &&
+          Array.isArray(component.data.configs)
+        ) {
+
+          component.data.configs =
+            component.data.configs
+              .filter(x => !x || !blockedTitles.has(x.title))
+              .sort((a, b) => {
+                const rank = x =>
+                  x.title === "赛程" ? 0 :
+                  x.title === "主队" ? 1 :
+                  (x.title === "数据" ||
+                   x.title === "积分榜") ? 2 : 10;
+
+                return rank(a || {}) - rank(b || {});
+              });
+        }
+
+        return component;
+      });
+    }
+    break;
+
+  case "search_hint":
+    if (isObj(obj.result)) {
+      obj.result.list = [];
+      obj.result.banner = null;
+    }
+    break;
+
+  case "search_ranks":
+    if (isObj(obj.data))
+      obj.data.ratingItems = [];
+    break;
+
+  default:
     $done({});
 }
 
-// 解析 Loon 传入的开关参数
-const args = {};
-if (typeof $argument !== "undefined" && $argument) {
-    $argument.split(",").forEach(item => {
-        const [k, v] = item.split("=");
-        if (k) args[k.trim()] = v === "true";
-    });
-}
-// 兼容默认全开
-const isEnabled = (key) => args[key] !== false;
-
-try {
-    let obj = JSON.parse(body);
-
-    // 1. 开屏与激励免广告弹窗
-    if (isEnabled("ad_splash")) {
-        if (url.includes("/interfaceAd/getOther")) {
-            obj.ads = [];
-            obj.ad_code = -41;
-        } else if (url.includes("/reward-free-ad/popup") && obj.data) {
-            obj.data.showPopup = false;
-            obj.data.adpid = 0;
-            obj.data.hours = 0;
-        }
-    }
-
-    // 2. 信息流与新闻流广告
-    if (isEnabled("ad_feed")) {
-        if (url.includes("/bbsallapi/recommend/v2/getRecommendList") && obj.result) {
-            obj.result.ad_flow = [];
-            if (obj.result.ad_poster) obj.result.ad_poster.is_ad = 0;
-            if (obj.result.ad_inside_pop) obj.result.ad_inside_pop.is_ad = 0;
-        } else if (url.includes("/topics/getTopicThreads") && obj.data) {
-            obj.data.ad_flow = null;
-        } else if (/\/basketballapi\/news\/(recommendNewsCommonList|newsCommonList)/.test(url) && obj.result?.newsCommonItems) {
-            obj.result.newsCommonItems = obj.result.newsCommonItems.filter(item => {
-                const desc = item?.data?.newsDescribeInfo?.describeInfo || "";
-                const link = item?.data?.linkUrl || "";
-                const label = item?.data?.newsContentLabel || "";
-                return desc !== "AI工坊" && !link.includes("https://hupu.com") && !label.includes("drj_aigame_id");
-            });
-        }
-    }
-
-    // 3. 专区顶部运营横幅
-    if (isEnabled("ad_banner") && /\/topics\/[0-9]+(\?|$)/.test(url)) {
-        if (obj.data) {
-            obj.data.topicResources = [];
-            obj.data.operatingBanner = null;
-        }
-        obj.operatingBanner = null;
-    }
-
-    // 4. 「我的」页净化
-    if (isEnabled("ad_mine")) {
-        if (url.includes("/gallery/getmod2") && obj.data) {
-            if (obj.data.game_mod) obj.data.game_mod.game_list = [];
-            if (obj.data.mang_mod) obj.data.mang_mod.expert_list = [];
-            if (obj.data.zaowu_mod) obj.data.zaowu_mod.play_list = [];
-        } else if (url.includes("/bbsallapi/lego/data") && Array.isArray(obj.data?.cards)) {
-            const blockCodes = ["advertisement", "multiIcon", "subscribe"];
-            obj.data.cards = obj.data.cards.filter(c => !blockCodes.includes(c.code));
-        }
-    }
-
-    // 5. 评分插眼与播客订阅
-    if (isEnabled("ad_score") && url.includes("/bpl/user/score/userspace/score/v2/detail") && obj.data) {
-        delete obj.data.subscribeModuleList;
-    }
-
-    // 6. 比赛详情页冗余 Tab
-    if (isEnabled("ad_match_tab") && url.includes("/matchallapi/liveTabList") && Array.isArray(obj.result?.categoryList)) {
-        const blockTabs = ["live_lottery", "live_insight", "live_odds", "live_game"];
-        const isBlockedTab = (id) => blockTabs.includes(id) || (typeof id === "string" && id.startsWith("live_custom_"));
-        
-        obj.result.categoryList = obj.result.categoryList.filter(t => !isBlockedTab(t.categoryId));
-        if (isBlockedTab(obj.result.defaultCategoryId)) {
-            obj.result.defaultCategoryId = obj.result.categoryList[0]?.categoryId || null;
-        }
-    }
-
-    // 7 & 8. 首页赛程运营位 & 「主队」Tab置前
-    if (url.includes("/bplbffapi/device/v1/nav/content") && Array.isArray(obj.result?.components)) {
-        const blockGames = ["电竞工坊", "冠军经理", "足球游戏", "AI工坊", "NBA游戏"];
-        obj.result.components.forEach(comp => {
-            if (comp.code === "match" && Array.isArray(comp.data?.eventInfo) && isEnabled("ad_home_game")) {
-                comp.data.eventInfo = comp.data.eventInfo.filter(e => !/(shaper|activity-static)/.test(e.jumpLink || ""));
-            } else if (comp.code === "prominentSlot" && Array.isArray(comp.data?.configs)) {
-                if (isEnabled("ad_home_game")) {
-                    comp.data.configs = comp.data.configs.filter(c => !blockGames.includes(c.title));
-                }
-                if (isEnabled("sort_home_team")) {
-                    const getOrder = (title) => {
-                        if (title === "赛程") return 0;
-                        if (title === "主队") return 1;
-                        if (title === "数据" || title === "积分榜") return 2;
-                        return 10;
-                    };
-                    comp.data.configs.sort((a, b) => getOrder(a.title) - getOrder(b.title));
-                }
-            }
-        });
-    }
-
-    // 9. 搜索栏提示词与榜单
-    if (isEnabled("ad_search")) {
-        if (url.includes("/search/v2/hintkeylist") && obj.result) {
-            obj.result.list = [];
-            obj.result.banner = null;
-        } else if (url.includes("/bbsrankapi/bff/v1/rating/list") && obj.data) {
-            obj.data.ratingItems = [];
-        }
-    }
-
-    body = JSON.stringify(obj);
-} catch (e) {
-    console.log("虎扑净化脚本解析异常: " + e.message);
-}
-
-$done({ body });
+$done({
+  body: JSON.stringify(obj)
+});
