@@ -1,15 +1,37 @@
-#!name=虎扑去广告
-#!desc=关闭虎扑所有广告
-#!author=
-#!icon=
-#!openUrl=
-#!category=广告拦截
+#!name=虎扑去广告·自定义开关版
+#!desc=支持在 Loon 插件界面独立控制各个去广告与界面净化模块。
+#!author=LHC
+#!category=去广告
+#!date=2026-12-22
+
+[Argument]
+ad_splash = switch, true, false, tag=开屏与激励免广告弹窗, desc=移除开屏/插屏广告及激励视频免广告弹窗
+ad_feed = switch, true, false, tag=信息流与新闻流广告, desc=移除推荐流/帖子列表广告及新闻流「AI工坊」伪装帖
+ad_banner = switch, true, false, tag=专区顶部运营横幅, desc=移除所有专区顶部的活动与游戏推广横幅
+ad_mine = switch, true, false, tag=「我的」页净化, desc=清理广告卡、推广九宫格及订阅卡片
+ad_score = switch, true, false, tag=评分插眼与播客订阅, desc=隐藏评分详情页的播客订阅模块
+ad_match_tab = switch, true, false, tag=比赛详情页冗余Tab, desc=移除预测/情报/指数/游戏及自定义挑战Tab
+ad_home_game = switch, true, false, tag=首页赛程与频道游戏位, desc=清理球星卡/皮卡丘及电竞工坊等游戏入口
+sort_home_team = switch, true, false, tag=「主队」Tab置前, desc=将「主队」调整到「数据/积分榜」之前
+ad_search = switch, true, false, tag=搜索栏提示词与榜单, desc=清空搜索框默认提示词及搜索页影视/游戏榜单
 
 [Rule]
-DOMAIN-SUFFIX,goblin.hupu.com,DIRECT
+# 拦截第三方广告与统计 SDK
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,snssdk.com,REJECT
+DOMAIN,https://zijieapi.com,REJECT
+DOMAIN,https://zijieapi.com,REJECT
+DOMAIN-SUFFIX,volceapplog.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN,https://volces.com,REJECT
+DOMAIN,https://qq.com,REJECT
+DOMAIN,https://qq.com,REJECT
+DOMAIN-SUFFIX,umeng.com,REJECT
+DOMAIN,https://hoorahgo.com,REJECT
 
-[Rewrite]
-response if ${url} ~= /^https?://goblin.hupu.com/\d+/[\d.]+/interfaceAd/getOther// then response.body.mock("json", {"ad_code":-41,"show_type":0,"ads":[]}, 200)
+[Script]
+http-response ^https?://(goblin|bbs\.mobileapi|fairy\.mobileapi|games\.mobileapi|match-api)\.hupu\.com/ script-path=https://raw.githubusercontent.com/lcmigg/Surge/refs/heads/master/Script/hupu_clean.js, requires-body=true, timeout=10, tag=虎扑界面净化核心, argument=[{ad_splash},{ad_feed},{ad_banner},{ad_mine},{ad_score},{ad_match_tab},{ad_home_game},{sort_home_team},{ad_search}]
 
 [MITM]
-hostname = %APPEND% goblin.hupu.com
+hostname = %APPEND% https://hupu.com, https://hupu.com, https://hupu.com, https://hupu.com, https://hupu.com
