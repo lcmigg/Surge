@@ -1,12 +1,12 @@
-// ZAKER 精简：底部只保留「资讯」和「我的」，并去掉「我的」页的
-// 「活动中心」和「举报入口」。
+// ZAKER 精简：去掉底部「本地」Tab（保留资讯、快讯、我的），
+// 并去掉「我的」页的「活动中心」和「举报入口」。
 //
-// 依据 2026-12-27 冷启动抓包：
+// 依据 2026-12-27 冷启动抓包和真机验证：
 // - app_style.php 的 data 里有 local_tab（本地）和 news_flash_tab
-//   （快讯）两个服务端下发的底部 Tab 配置，「资讯」「我的」不在
-//   配置里，推测是 App 原生固定的。删掉 local_tab 后本地 Tab 消失，
-//   但删掉 news_flash_tab 后快讯仍在，推测 App 有内置默认快讯 Tab，
-//   所以改为把 news_flash_tab 置为 null。
+//   （快讯）两个服务端下发的底部 Tab 配置。删掉 local_tab 后本地
+//   Tab 消失；但 news_flash_tab 无论删键还是置 null，快讯 Tab
+//   都还在，推测 App 有内置默认快讯 Tab，无法通过配置消除，
+//   所以快讯保持原样放出，不再处理。
 // - mytab_toolbtn.php 的 data.list 就是「我的」页的按钮列表，
 //   活动中心 key=zaker_club，举报入口 key=reporting_portal，
 //   把这两项从 list 里过滤掉。
@@ -47,8 +47,7 @@
       });
     }
   } else {
-    delete data.local_tab; // 本地
-    data.news_flash_tab = null; // 快讯：删键会触发内置默认，改置空
+    delete data.local_tab; // 本地；快讯无法通过配置消除，保持原样
   }
 
   $done({ body: JSON.stringify(body) });
