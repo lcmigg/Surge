@@ -1,15 +1,17 @@
 #!name = ZAKER 底部 Tab 精简
-#!desc = 只保留底部「资讯」和「我的」两个 Tab，可在插件设置里开关
+#!desc = 只保留底部「资讯」和「我的」两个 Tab，并去掉「我的」页的活动中心和举报入口，可在插件设置里开关
 #!author = Ana
 #!system = iOS
 #!type = normal
 
 [Argument]
-simplifyTabBar = switch,true,tag=只保留资讯和我的,desc=开启后过滤掉底部 Tab 里的「快讯」和「本地」
+simplifyTabBar = switch,true,tag=只保留资讯和我的,desc=开启后过滤掉底部 Tab 里的「快讯」和「本地」，以及「我的」页的活动中心和举报入口
 
 [Script]
-# 冷启动抓包确认：app_style.php 下发 local_tab / news_flash_tab 配置。
+# 冷启动抓包确认：app_style.php 下发 local_tab / news_flash_tab 配置，
+# mytab_toolbtn.php 下发「我的」页按钮列表。
 http-response ^https:\/\/iphone\.myzaker\.com\/zaker\/app_style\.php script-path=https://raw.githubusercontent.com/lcmigg/Surge/master/Script/zaker-tabbar.js,requires-body=true,timeout=10,tag=ZAKER底部Tab精简,argument=[{simplifyTabBar}]
+http-response ^https:\/\/iphone\.myzaker\.com\/zaker\/mytab_toolbtn\.php script-path=https://raw.githubusercontent.com/lcmigg/Surge/master/Script/zaker-tabbar.js,requires-body=true,timeout=10,tag=ZAKER我的页精简,argument=[{simplifyTabBar}]
 
 [Mitm]
 hostname = iphone.myzaker.com
