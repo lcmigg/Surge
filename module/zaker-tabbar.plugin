@@ -1,11 +1,11 @@
 #!name = ZAKER 底部 Tab 精简
-#!desc = 只保留底部「资讯」和「我的」两个 Tab，并去掉「我的」页的活动中心和举报入口，可在插件设置里开关
+#!desc = 去掉底部「本地」Tab（保留资讯、快讯、我的），并去掉「我的」页的活动中心和举报入口，可在插件设置里开关
 #!author = Ana
 #!system = iOS
 #!type = normal
 
 [Argument]
-simplifyTabBar = switch,true,tag=只保留资讯和我的,desc=开启后过滤掉底部 Tab 里的「快讯」和「本地」，以及「我的」页的活动中心和举报入口
+simplifyTabBar = switch,true,tag=去除本地Tab和我的页按钮,desc=开启后过滤掉底部 Tab 里的「本地」，以及「我的」页的活动中心和举报入口；「快讯」无法通过配置消除，保持显示
 
 [Script]
 # 冷启动抓包确认：app_style.php 下发 local_tab / news_flash_tab 配置，
