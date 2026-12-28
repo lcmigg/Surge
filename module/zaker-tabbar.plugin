@@ -2,6 +2,7 @@
 #!desc = 去掉底部「本地」Tab（保留资讯、快讯、我的），并去掉「我的」页的活动中心和举报入口，可在插件设置里开关
 #!author = Ana
 #!system = iOS
+#!loon_version = 3.5.1(983)
 #!type = normal
 
 [Argument]
@@ -10,8 +11,8 @@ simplifyTabBar = switch,true,tag=去除本地Tab和我的页按钮,desc=开启�
 [Script]
 # 冷启动抓包确认：app_style.php 下发 local_tab / news_flash_tab 配置，
 # mytab_toolbtn.php 下发「我的」页按钮列表。
-http-response ^https:\/\/iphone\.myzaker\.com\/zaker\/app_style\.php script-path=https://raw.githubusercontent.com/lcmigg/Surge/master/Script/zaker-tabbar.js,requires-body=true,timeout=10,tag=ZAKER底部Tab精简,argument=[{simplifyTabBar}]
-http-response ^https:\/\/iphone\.myzaker\.com\/zaker\/mytab_toolbtn\.php script-path=https://raw.githubusercontent.com/lcmigg/Surge/master/Script/zaker-tabbar.js,requires-body=true,timeout=10,tag=ZAKER我的页精简,argument=[{simplifyTabBar}]
+response if ${url} ~= /^https:\/\/iphone\.myzaker\.com\/zaker\/app_style\.php/i then script("https://raw.githubusercontent.com/lcmigg/Surge/master/Script/zaker-tabbar.js", {${simplifyTabBar}}) with enable=${simplifyTabBar}, requires_body=true, timeout=10, tag="ZAKER底部Tab精简"
+response if ${url} ~= /^https:\/\/iphone\.myzaker\.com\/zaker\/mytab_toolbtn\.php/i then script("https://raw.githubusercontent.com/lcmigg/Surge/master/Script/zaker-tabbar.js", {${simplifyTabBar}}) with enable=${simplifyTabBar}, requires_body=true, timeout=10, tag="ZAKER我的页精简"
 
 [Mitm]
 hostname = iphone.myzaker.com
