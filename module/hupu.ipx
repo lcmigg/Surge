@@ -52,4 +52,4 @@ DOMAIN-SUFFIX,umeng.com,REJECT
 DOMAIN,lamps-api.hoorahgo.com,REJECT
 
 [MitM]
-hostname = %APPEND% goblin.hupu.com, bbs.mobileapi.hupu.com, fairy.mobileapi.hupu.com, games.mobileapi.hupu.com, match-api.hupu.com
+hostname = goblin.hupu.com, bbs.mobileapi.hupu.com, fairy.mobileapi.hupu.com, games.mobileapi.hupu.com, match-api.hupu.com
